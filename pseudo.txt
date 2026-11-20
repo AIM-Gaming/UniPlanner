@@ -1,0 +1,100 @@
+CORE 
+    Tabs
+        - calendar
+        - semesters
+        - courses
+        - [specific course]
+    Features
+        - grade calculator
+        - upload assignments, courses, professors
+        - upload syllabi and grab information from them
+        - graphs representing learning progress, ...
+        - auto-advisor (determine best-fit courseload for each semester based on prereqs and course availability)
+    Modules (CLI backend)
+        - fs
+        - [macro] file
+        - [macro] include (unless this turns into a multi-rile project)
+        - [macro] include_str
+    Modules (Web frontend)
+        os.wasi/wasip2/windows
+
+
+IN TERMINAL
+
+HOME
+    Different options are displayed (view semesters [1], view courses[2], view professors[3], add course[4], edit semester[5])
+    "What do you want to do?" -> user input [u8]
+        Match user input to a function call that opens the corresponding tab
+
+SEMESTERS
+    Fallback for no semesters in the JSON -> "NO SEMESTERS"
+        Go Back [1]
+    
+    OVERALL GPA:    [gpa]
+    Format for each semester:
+        Semester name [i] [tab]x2  GPA: [gpa]
+        Courses:
+            Code - Name
+            Code - Name
+            Code - Name
+            Code - Name
+            Code - Name
+        [newline]x2
+
+        Go back [last i]
+    
+    User input prompt to select semester (int i)
+    Each semester opens the individual semester view based on a Semester struct created via Add Course tab
+
+COURSES
+    Fallback for no courses in the JSON -> "NO COURSES"
+        Go Back [1]
+    
+    Format for each course: (Data stored in JSON and extracted to struct or enum)
+        Course code - Course name [i]
+        Professor (Option)
+        Grade (Option)
+        Status (enum Projected, Registered, In Progress, Completed)
+        [newline]x2
+        
+        Go back [last i]
+    
+    Each course leads to its own tab, where the user can add assignments, schedule the class, upload/open the syllabus, calculate grades, etc.
+
+PROFESSORS
+    Fallback for no professors in the JSON -> "NO PROFESSORS"
+        Go Back [1]
+    
+    Format for each professor:
+        Professor name
+        Courses taught:
+            Course code - Course name
+            Course code - Course name
+            ...
+        [newline]x2
+
+        Go back [last i]
+
+ADD COURSE
+    [[While loop]]
+    Each new piece of info prompt the user for input:
+        [1] Course Code
+        [2] Course Name
+        [3] Credits
+        [4] Semester
+        [5] Professor Name
+        [6] Status (Completed, In Progress, Registered, Projected)
+        [7] Grade (allow _ for none)
+
+        [8] Cancel (for following input)
+
+    Display info to ensure its correctness -> "Is this information correct?" -> Prompt input
+    Organize data into HashMap if YES, ask for the number to edit if NO [1-8, 8 being Cancel]
+        Write semester data (semester name, course code, course name, gpa [calculated based on course grade, else none]) into Semester struct
+        Write professor data (professor name, course code, course name) into Professor struct
+        Write course data into Course struct
+    Write HashMap data to JSON file
+    "Add another course? (Y/N)" -> loop condition, triggers flag (unless there's a cleaner way)
+
+EDIT SEMESTERS
+    ADD PSEUDO
