@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io::{stdin}, num::ParseIntError};
+use std::{collections::BTreeMap, io::{stdin}, num::ParseIntError};
 
 #[derive(Debug)]
 struct Professor {
@@ -25,18 +25,17 @@ struct Semester {
 }
 
 fn main() {
-    let num: i32 = 6;
     loop {
-        println!("What do you want to do?");
-        home_display(num);
+        let tabs = BTreeMap::from([
+            (1, "View Semesters"),
+            (2, "View Courses"),
+            (3, "View Professors"),
+            (4, "Add Courses"),
+            (5, "Edit Semesters"),
+            (6, "Quit"),
+        ]);
 
-        let mut tabs = HashMap::new();
-        tabs.insert(1, "View Semesters");
-        tabs.insert(2, "View Courses");
-        tabs.insert(3, "View Professors");
-        tabs.insert(4, "Add Courses");
-        tabs.insert(5, "Edit Semesters");
-        tabs.insert(6, "Quit");
+        home_display(&tabs);
 
         let jofe = Professor {
             name: "Joseph Ferguson",
@@ -89,8 +88,14 @@ fn main() {
     }
 }
 
-fn home_display(i: i32) {
-    println!("[1] View Semesters\t[2] View Courses\t[3] View Professors\n[4] Add Courses\n[5] Edit Semesters\n[{}] Quit", i);
+fn home_display(tabs: &BTreeMap<i32, &str>) {
+    println!("What do you want to do?");
+    for i in tabs.iter().enumerate() {
+        let idx = i.1.0;
+        let tab = i.1.1;
+        print!("[{}] {}", idx, tab);
+        if idx <= &2 {print!("\t");} else {print!("\n");}
+    }
 }
 
 fn vsem_display(vs: Vec<Semester>) {
@@ -162,4 +167,8 @@ fn read_usize() -> Result<usize, ParseIntError> {
     stdin().read_line(&mut ipt).unwrap();
     let input = ipt.trim().parse::<usize>();
     return input;
+}
+
+fn vcrs_display(vc: Vec<Course>) {
+
 }
