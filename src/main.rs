@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, io::{stdin}, num::ParseIntError};
+use std::{collections::BTreeMap, io::stdin, num::ParseIntError};
 
 #[derive(Debug)]
 struct Professor {
@@ -12,16 +12,17 @@ struct Professor {
 struct Course {
     code: &'static str,
     name: &'static str,
+    semester: &'static str,
     professor: Professor,
     grade: &'static str,
     completion_status: &'static str
 }
 
 #[derive(Debug)]
-struct Semester {
+struct Semester<'a> {
     name: &'static str,
     gpa: f64,
-    courses: Vec<Course>
+    courses: Vec<&'a Course>
 }
 
 fn main() {
@@ -46,6 +47,7 @@ fn main() {
         let course = Course {
             code: "MATH169",
             name: "Calculus for Business & Social & Life Sciences",
+            semester: "Spring 2026",
             professor: jofe,
             grade: "B-",
             completion_status: "Completed",
@@ -53,6 +55,7 @@ fn main() {
         let course2 = Course {
             code: "CISB307",
             name: "Database Fundamentals",
+            semester: "Spring 2026",
             professor: chaker,
             grade: "A",
             completion_status: "In Progress"
@@ -60,9 +63,10 @@ fn main() {
         let sem1 = Semester {
             name: "Spring 2026",
             gpa: 3.78,
-            courses: vec![course, course2]
+            courses: vec![&course, &course2]
         };
         let semesters = vec![sem1];
+        let courses = vec![&course, &course2];
 
         let mut user_in = String::new();
         stdin().read_line(&mut user_in).unwrap();
@@ -73,6 +77,7 @@ fn main() {
                 if tabs.contains_key(&k) {
                     match tabs[&k] {
                         "View Semesters" => vsem_display(semesters),
+                        "View Courses" => vcrs_display(courses),
                         "Quit" => {println!("Thanks for using my app!"); return;}
                         _ => println!("Opening {} tab", tabs[&k])
                     }
@@ -99,7 +104,8 @@ fn home_display(tabs: &BTreeMap<i32, &str>) {
 }
 
 fn vsem_display(vs: Vec<Semester>) {
-    if vs.len() == 0 {println!("NO SEMESTERS"); return;}
+    println!("SEMESTERS VIEW\n---------------------------------------");
+    if vs.is_empty() {println!("NO SEMESTERS"); return;}
     loop {
         for (i, s) in vs.iter().enumerate() {
             println!("{} [{}]\t\t GPA: {}\nCourses ({}):", s.name, i+1, s.gpa, s.courses.len());
@@ -159,7 +165,7 @@ fn vsem_display(vs: Vec<Semester>) {
 }
 
 fn course_view (course: &Course) {
-    println!("COURSE INFO\nCode: {}\nName: {}\nProfessor: {}\nGrade: {}\nCompletion Status: {}",
+    println!("COURSE INFO\n___________\nCode: {}\nName: {}\nProfessor: {}\nGrade: {}\nCompletion Status: {}\n___________",
         course.code, course.name, course.professor.name, course.grade, course.completion_status);
 }
 fn read_usize() -> Result<usize, ParseIntError> {
@@ -169,6 +175,37 @@ fn read_usize() -> Result<usize, ParseIntError> {
     return input;
 }
 
-fn vcrs_display(vc: Vec<Course>) {
+fn vcrs_display(vc: Vec<&Course>) {
+    println!("COURSES VIEW\n---------------------------------------");
+    if vc.is_empty() {println!("NO COURSES!"); return;}
 
+    loop {
+        for (i, c) in vc.iter().enumerate() {
+            println!("[{}] {} - {}\nSemester: {}\n", i + 1, c.code, c.name, c.semester);
+        }
+        println!("[{}] Go back", vc.len() + 1);
+        match read_usize() {
+            Ok(num) => {
+                if num <= 2 {
+                    loop {
+                        course_view(vc[num - 1]);
+                        println!("[1] Go back");
+                        match read_usize() {
+                            Ok(num) => {
+                                if num == 1 {
+                                    break;
+                                } else {println!("Enter 1 to go back."); continue;}
+                            },
+                            Err(e) => {println!("Enter 1 to go back. Error: {}", e); continue;}
+                        }
+                    }
+                } else if num == vc.len() + 1 {
+                    break;
+                }
+                else {println!("Enter a valid numbe from the options given."); continue;}
+            },
+            Err(e) => {eprintln!("Choose a number from the provided options. Error: {}", e); continue;},
+        }
+    }
+    
 }
