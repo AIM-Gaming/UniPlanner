@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+chrono = "0.4.45"
 rand = "0.10.4"
 rand_core = "0.10.1"
 serde = { version = "1.0.229", features = ["derive"] }
