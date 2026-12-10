@@ -1,41 +1,21 @@
-use std::{collections::BTreeMap, fmt, num::ParseIntError};
-use std::io::{stdin, stdout, Write};
+// Module tree (don't declare anywhere else)
+mod view_semesters;
+mod view_courses;
+mod view_professors;
+mod utils;
+
+use crate::utils::{
+    Professor, Course, Semester, OfficeHours, PhoneNumber, 
+    read_usize, prompt
+};
+use crate::view_semesters::vsem_display;
+use crate::view_courses::vcrs_display;
+
+use std::{collections::BTreeMap, fmt};
+use std::io::{stdin};
 use chrono::{NaiveTime, Weekday};
-//use serde::{Deserialize, Serialize};
+// use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone)]
-struct Professor {
-    name: String,
-    email: String,
-    // phone: max 15-digits, extra characters to make up the str, including '+', '(', ')', and '-'.
-    office_hours: Vec<OfficeHours>,
-    rating: char
-}
-
-#[derive(Debug, Clone)]
-struct OfficeHours {
-    day: Weekday,
-    start: NaiveTime,
-    end: NaiveTime,
-    loc: Option<String>
-}
-
-#[derive(Debug)]
-struct Course {
-    code: &'static str,
-    name: &'static str,
-    semester: &'static str,
-    professor: usize,
-    grade: &'static str,
-    completion_status: &'static str
-}
-
-#[derive(Debug)]
-struct Semester<'a> {
-    name: &'static str,
-    gpa: f64,
-    courses: Vec<&'a Course>
-}
 
 fn main() {
     let jofe = Professor {
@@ -47,6 +27,7 @@ fn main() {
             end: NaiveTime::from_hms_opt(15, 30, 0).expect("Invalid time"),
             loc: None,
         }],
+        phone: None,
         rating: 'L',
     };
     let chaker = Professor {
@@ -58,6 +39,7 @@ fn main() {
             end: NaiveTime::from_hms_opt(6, 0, 0).expect("Invalid time"),
             loc: Some(String::from("B8")),
         }],
+        phone: None,
         rating: 'W',
     };
     let mut professors = vec![jofe, chaker];
@@ -134,114 +116,6 @@ fn home_display(tabs: &BTreeMap<i32, &str>) {
     }
 }
 
-fn vsem_display(sems: &[Semester], profs: &[Professor]) {
-    println!("SEMESTERS VIEW\n---------------------------------------");
-    if sems.is_empty() {println!("NO SEMESTERS"); return;}
-    loop {
-        for (i, s) in sems.iter().enumerate() {
-            println!("{} [{}]\t\t GPA: {}\nCourses ({}):", s.name, i+1, s.gpa, s.courses.len());
-            for c in s.courses.iter() {
-                println!("  {} - {}\n", c.code, c.name);
-            }
-        }
-        println!("\nGo back [{}]", sems.len() + 1);
-        match read_usize() {
-            Ok(idx) => {
-                /*
-                    Index vectors and arrays with 'usize' with no reference. You can copy the number received through user input
-                    because it's cheap. You have to BORROW for stuff like HashMaps because a key could be something costly like a long
-                    String type, so it opts to simply look at the memory address of the key instead of copying and comparing it.
-                */
-                if idx <= sems.len() {
-                    loop {                    
-                        let s = &sems[idx - 1];
-                        println!("{}\t\t GPA: {}\nCourses ({}):", s.name, s.gpa, s.courses.len());
-                        for (i, c) in s.courses.iter().enumerate() {
-                            println!("  [{}] {} - {}\n", i + 1, c.code, c.name);
-                        }
-                        println!("Go back [{}]", s.courses.len() + 1);
-                        
-                        match read_usize() {
-                            Ok(idx) => {
-                                if idx <= s.courses.len() {
-                                    loop {
-                                        course_view(&s.courses[idx - 1], profs);
-                                        println!("Go back [1]");
-
-                                        match read_usize() {
-                                            Ok(num) => break if num == 1 {()} else {println!("Enter 1 to go back."); continue;},
-                                            Err(error) => {eprintln!("Enter 1 to go back. Error: {}", error); continue;},
-                                        }
-                                    }
-                                } else if idx == s.courses.len() + 1 {
-                                    break;
-                                } else {println!("Select a number within the bounds of the provided numbers."); continue;}
-                            },
-                            Err(e) => {
-                                println!("Input a number within the bounds of the provided numbers. Error: {}", e); 
-                                continue;
-                            },
-                        }
-                    }
-                } else if idx == sems.len() + 1 {
-                    break;
-                } else {
-                    println!("Select a number within the bounds of the provided numbers.");
-                    continue;
-                }
-            },
-            Err(e) => {eprintln!("Select a valid number. Error: {}", e); continue;},
-        }
-    }
-}
-
-fn course_view (course: &Course, profs: &[Professor]) {
-    let prof_name = profs.get(course.professor).map_or("Unknown", |p| p.name.as_str());
-    println!("COURSE INFO\n___________\nCode: {}\nName: {}\nProfessor: {}\nGrade: {}\nCompletion Status: {}\n___________",
-        course.code, course.name, prof_name, course.grade, course.completion_status);
-}
-fn read_usize() -> Result<usize, ParseIntError> {
-    let mut ipt = String::new();
-    stdin().read_line(&mut ipt).unwrap();
-    let input = ipt.trim().parse::<usize>();
-    return input;
-}
-
-fn vcrs_display(vc: &[&Course], profs: &[Professor]) {
-    println!("COURSES VIEW\n---------------------------------------");
-    if vc.is_empty() {println!("NO COURSES!"); return;}
-
-    loop {
-        for (i, c) in vc.iter().enumerate() {
-            println!("[{}] {} - {}\nSemester: {}\n", i + 1, c.code, c.name, c.semester);
-        }
-        println!("[{}] Go back", vc.len() + 1);
-        match read_usize() {
-            Ok(num) => {
-                if num <= vc.len() {
-                    loop {
-                        course_view(vc[num - 1], profs);
-                        println!("[1] Go back");
-                        match read_usize() {
-                            Ok(num) => {
-                                if num == 1 {
-                                    break;
-                                } else {println!("Enter 1 to go back."); continue;}
-                            },
-                            Err(e) => {println!("Enter 1 to go back. Error: {}", e); continue;}
-                        }
-                    }
-                } else if num == vc.len() + 1 {
-                    break;
-                }
-                else {println!("Enter a valid numbe from the options given."); continue;}
-            },
-            Err(e) => {eprintln!("Choose a number from the provided options. Error: {}", e); continue;},
-        }
-    }
-    
-}
-
 impl fmt::Display for OfficeHours {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let loc = self.loc.as_deref().unwrap_or("Unknown location");
@@ -251,12 +125,11 @@ impl fmt::Display for OfficeHours {
     }
 }
 
-fn prompt(msg: &str) -> String {
-    print!("{}", msg);
-    stdout().flush().unwrap();
-    let mut s = String::new();
-    stdin().read_line(&mut s).unwrap();
-    s.trim().to_string()
+impl fmt::Display for PhoneNumber {
+    // PhoneNumber will be displayed under a specific Professor
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "+{} {} {}", self.country_code, self.area_code, self.local_number)
+    }
 }
 
 fn parse_time(input: &str) -> Option<NaiveTime> {
@@ -288,11 +161,9 @@ fn prompt_day() -> Weekday {
     }
 }
 
-
-
 fn edit_office_hours(prof: &mut Professor) {
     if prof.office_hours.is_empty() {
-        println!("No hours to edit.");
+        println!("No hours to edit.");  // Allow option to add office hours if there is none
         return;
     }
 
@@ -320,8 +191,35 @@ fn edit_office_hours(prof: &mut Professor) {
     prof.office_hours[idx] = OfficeHours { day, start, end, loc };
 }
 
+fn edit_phone_num(prof: &mut Professor) {
+    if prof.phone.is_none() {
+        loop {
+            match prompt("Would you like to add a phone number?").chars().next() {
+                Some(c) => {
+                    if matches!(c, 'Y'| 'y'| 'N'| 'n') {
+                        if c == 'Y' || c == 'y' {
+                            add_phone_number(prof);
+                            break;
+                        } else {
+                            break;
+                        }
+                    } else {println!("Enter Y or N to add a phone number or exit"); continue;}
+                }
+                None => {println!("Enter Y or N to add a phone number or exit"); continue;}
+            }
+        }
+    }
+    else {  // If there exists a phone number
+        
+    }
+}
+
+fn add_phone_number(prof: &mut Professor) {
+    prompt("Enter the new phone number");
+}
+
 fn show_professor(prof: &Professor, taught: &[&Course]) {
-     println!("----------------------\nProfessor {}\n----------------------", prof.name);
+    println!("----------------------\nProfessor {}\n----------------------", prof.name);
     println!("Email: {}", prof.email);
     println!("Office Hours: ");
     for offhrs in &prof.office_hours {
@@ -378,7 +276,7 @@ fn vprof_display(vp: &mut [Professor], vc: &[&Course]) {
                     else {prof.email = email;}
                 }
                 Ok(2) => edit_office_hours(prof),
-                Ok (3) => {
+                Ok(3) => {
                     match prompt("Enter the new rating (either W - good, N - neutral, or L - bad): 
                         ").chars().next() {
                             Some(c) => {
