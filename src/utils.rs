@@ -1,6 +1,5 @@
 use chrono::{NaiveTime, Weekday};
-use std::io::{stdin, stdout, Write};
-use std::num::ParseIntError;
+use std::{fmt, io::stdin, io::stdout, io::Write, num::ParseIntError};
 
 #[derive(Debug, Clone)]
 pub struct Professor {
@@ -24,6 +23,22 @@ pub struct PhoneNumber {
     pub country_code: String,
     pub area_code: String,
     pub local_number: String
+}
+
+impl fmt::Display for OfficeHours {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let loc = self.loc.as_deref().unwrap_or("Unknown location");
+        write!(f, "{}: {} {} - {}", loc, self.day, 
+        self.start.format("%-I:%M%P"),
+        self.end.format("%-I:%M%P"),)
+    }
+}
+
+impl fmt::Display for PhoneNumber {
+    // PhoneNumber will be displayed under a specific Professor
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "+{} {} {}", self.country_code, self.area_code, self.local_number)
+    }
 }
 
 #[derive(Debug)]
