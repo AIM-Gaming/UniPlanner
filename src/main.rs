@@ -85,6 +85,9 @@ fn main() {
                         "View Semesters" => vsem_display(&semesters, &professors),
                         "View Courses" => vcrs_display(&courses, &professors),
                         "View Professors" => vprof_display(&mut professors, &courses),
+                        // Add courses tab (to add more information to the profile)
+                        // Edit semesters tab (to edit the information from the semester view)
+                        // Other added functionality tabs (grade/gpa estimation)
                         "Quit" => {println!("Thanks for using my app!"); return;}
                         _ => println!("{} tab does not exist", tabs[&k])
                     }

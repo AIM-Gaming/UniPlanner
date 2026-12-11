@@ -62,37 +62,15 @@ fn edit_office_hours(prof: &mut Professor) {
 }
 
 fn edit_phone_num(prof: &mut Professor) {
-    loop {
-        match &prof.phone {  // If there is an existing phone number
-            Some(ph) => {
-                println!("Edit the following number:");
-                println!("Test: {}", ph);
-            }
-            None => {
-                match prompt("No phone number found.\nWould you like to add a phone number? (Y/N) ").chars().next() {
-                    Some(c) => {
-                        if matches!(c, 'Y'| 'y'| 'N'| 'n') {
-                            if c == 'Y' || c == 'y' {
-                                add_phone_number(prof);
-                                break;
-                            } else {
-                                break;
-                            }
-                        } else {println!("Enter Y or N to add a phone number or exit"); continue;}
-                    }
-                    None => {println!("Enter Y or N to add a phone number or exit"); continue;}
-                }
-            }
-        }
-    }
-}
-
-fn add_phone_number(prof: &mut Professor) {
-    println!("------------------\nADD PHONE NUMBER\n------------------");
+    println!("------------------\nEDIT PHONE NUMBER\n------------------");
     let mut country_code = prompt("Enter the country code (e.g. +1): +");
     country_code.retain(|c| c != '+');
+
     let area_code = prompt("Enter the area code: ");
-    let local_number = prompt("Enter the local number (e.g. 123-4567): ");
+
+    let mut local_number = prompt("Enter the local number (e.g. 123-4567): ");
+    if !local_number.contains('-') {local_number.insert(3, '-')};
+
     prof.phone = Some(PhoneNumber{country_code, area_code, local_number});
 }
 
